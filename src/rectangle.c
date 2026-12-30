@@ -65,6 +65,11 @@ bool f_rectangle_contains_point(const s_rectangle rectangle, const s_point point
     result = true;
   return result;
 }
+float f_rectangle_distance_from_point(const s_rectangle rectangle, const s_point point) {
+  const float nearest_x = p_rectangle_min(p_rectangle_max(point.x, rectangle.origin.x), (rectangle.origin.x + rectangle.width)),
+              nearest_y = p_rectangle_min(p_rectangle_max(point.y, rectangle.origin.y), (rectangle.origin.y + rectangle.height));
+  return hypotf((point.x - nearest_x), (point.y - nearest_y));
+}
 bool f_rectangle_intersection(const s_rectangle left, const s_rectangle right, s_rectangle *out) {
   bool result = false;
   if (out) {

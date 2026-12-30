@@ -31,6 +31,6 @@ extern s_rectangle f_rectangle_json_get(s_json *json, s_json_node *parent, const
 extern bool f_rectangle_overlaps(const s_rectangle left, const s_rectangle right);
 extern bool f_rectangle_touches(const s_rectangle left, const s_rectangle right);
 extern bool f_rectangle_contains_point(const s_rectangle rectangle, const s_point point);
+extern float f_rectangle_distance_from_point(const s_rectangle rectangle, const s_point point);
 extern bool f_rectangle_intersection(const s_rectangle left, const s_rectangle right, s_rectangle *out);
 #endif /* RECTANGLE_H */
-

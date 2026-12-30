@@ -36,6 +36,7 @@ set(barfetto_codebase
   src/renderer.c
   src/terminator_listener.c
   src/time_manager.c
+  src/visibility.c
   src/ui/ui_button.c
   src/ui/ui_label.c
   src/ui/ui_single_line_field.c
