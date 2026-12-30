@@ -21,7 +21,6 @@
  * SOFTWARE.
  */
 #include "../include/barfetto/visibility.h"
-#include <arm_neon.h>
 #include <math.h>
 #include "barfetto/rectangle.h"
 #include "coremio/array.h"
@@ -73,7 +72,7 @@ static coremio_result p_visibility_select_occluders(s_visibility *visibility, co
         }
       }
     if ((result == NOICE) && (index_selected_occluder > 1))
-      qsort(visibility->occluders, d_array_size(visibility->occluders), sizeof(s_visibility_occluder),
+      qsort(visibility->occluders, index_selected_occluder, sizeof(s_visibility_occluder),
           (int (*)(const void *, const void *)) p_visibility_compare_occluders);
   } else
     result = SHIT_NO_MEMORY;
@@ -96,12 +95,13 @@ static coremio_result p_visibility_add_ray(s_visibility *visibility, const s_vis
     if ((!polygon->is_cone) && (!p_visibility_is_angle_inside_cone(cast, normalized_angle_radians)))
       selected_range = cast->range_outside_cone;
     picked_distance = selected_range;
-    for (size_t index_occluder = 0; index_occluder < d_array_size(visibility->occluders); ++index_occluder)
-      if (visibility->occluders[index_occluder].filled) {
-        const float hit = p_visibility_ray_cast_hit_distance(&(visibility->occluders[index_occluder].area), cast->origin, direction_x, direction_y);
-        if ((hit >= 0.0f) && (hit < picked_distance))
-          picked_distance = hit;
-      }
+    for (size_t index_occluder = 0; (index_occluder < d_array_size(visibility->occluders)) && (visibility->occluders[index_occluder].filled) &&
+        (visibility->occluders[index_occluder].distance < picked_distance);
+        ++index_occluder) {
+      const float hit = p_visibility_ray_cast_hit_distance(&(visibility->occluders[index_occluder].area), cast->origin, direction_x, direction_y);
+      if ((hit >= 0.0f) && (hit < picked_distance))
+        picked_distance = hit;
+    }
     if ((polygon->rays = (s_visibility_ray *) f_array_validate_access(polygon->rays, *current_index_casted_ray))) {
       polygon->rays[*current_index_casted_ray] = (s_visibility_ray) {normalized_angle_radians, picked_distance, true};
       ++(*current_index_casted_ray);
@@ -161,12 +161,12 @@ coremio_result f_visibility_cast(s_visibility *visibility, const s_visibility_ca
             remainderf((first_angle_radians + (index_ray * step_radians)) - cast->direction, d_visibility_two_pi));
         result = p_visibility_add_ray(visibility, cast, normalized_angle_radians, polygon, &current_index_casted_ray);
       }
-      for (size_t index_occluder = 0; (index_occluder < d_array_size(visibility->occluders)) && (result == NOICE); ++index_occluder)
-        if (visibility->occluders[index_occluder].filled)
-          result = p_visibility_add_corners(visibility, cast, &(visibility->occluders[index_occluder].area), polygon, &current_index_casted_ray);
+      for (size_t index_occluder = 0;
+          (index_occluder < d_array_size(visibility->occluders)) && (visibility->occluders[index_occluder].filled) && (result == NOICE); ++index_occluder)
+        result = p_visibility_add_corners(visibility, cast, &(visibility->occluders[index_occluder].area), polygon, &current_index_casted_ray);
     }
     if ((result == NOICE) && (current_index_casted_ray > 1))
-      qsort(polygon->rays, d_array_size(polygon->rays), sizeof(s_visibility_ray), (int (*)(const void *, const void *)) p_visibility_compare_rays);
+      qsort(polygon->rays, current_index_casted_ray, sizeof(s_visibility_ray), (int (*)(const void *, const void *)) p_visibility_compare_rays);
   } else
     result = SHIT_INVALID_PARAMETERS;
   return result;
