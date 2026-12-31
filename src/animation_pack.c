@@ -32,7 +32,8 @@ s_animation_pack_status_node *f_animation_pack_get_status(s_animation_pack *self
   }
   return current_status;
 }
-static void p_animation_pack_render(s_animation_pack *self, struct s_renderer *renderer) {
+static s_barf_render_area p_animation_pack_render(s_animation_pack *self, struct s_renderer *renderer) {
+  s_barf_render_area result = {{0.0f, 0.0f}, {{0.0f, 0.0f}, 0.0f, 0.0f}};
   if (self->reference_clock) {
     time_t now_milliseconds = f_time_manager_elapsed_time_milliseconds(self->reference_clock, false), elapsed;
     if (now_milliseconds < self->milliseconds_last)
@@ -43,7 +44,8 @@ static void p_animation_pack_render(s_animation_pack *self, struct s_renderer *r
     self->milliseconds_last = now_milliseconds;
   }
   if (self->f_children_render)
-    self->f_children_render((s_barf_object *) &(self->head), renderer);
+    result = self->f_children_render((s_barf_object *) &(self->head), renderer);
+  return result;
 }
 static void p_animation_pack_status(s_animation_pack *self, const char *status) {
   s_animation_pack_status_node *current_status = (s_animation_pack_status_node *) f_animation_pack_get_status(self, status);

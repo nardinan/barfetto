@@ -23,7 +23,8 @@
 #include "../include/barfetto/animation.h"
 #include "../include/barfetto/renderer.h"
 #include "barfetto/time_manager.h"
-static void p_animation_render(s_animation *self, s_renderer *renderer) {
+static s_barf_render_area p_animation_render(s_animation *self, s_renderer *renderer) {
+  s_barf_render_area result = {{0.0f, 0.0f}, {{0.0f, 0.0f}, 0.0f, 0.0f}};
   if (self->behaviour != e_animation_behaviour_hidden) {
     if (self->reference_clock) {
       time_t now_milliseconds = f_time_manager_elapsed_time_milliseconds(self->reference_clock, false), elapsed;
@@ -58,8 +59,9 @@ static void p_animation_render(s_animation *self, s_renderer *renderer) {
     }
     self->head.source = self->selected_frame;
     if (self->f_children_render)
-      self->f_children_render((s_barf_object *) &(self->head), renderer);
+      result = self->f_children_render((s_barf_object *) &(self->head), renderer);
   }
+  return result;
 }
 s_barf_object *f_animation_malloc(s_animation *holder, s_time_manager_clock *reference_clock, const char *source, s_point destination, size_t width,
     size_t height, time_t milliseconds_next_frame) {

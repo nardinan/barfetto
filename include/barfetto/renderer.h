@@ -24,18 +24,19 @@
 #define RENDERER_H
 #include <SDL.h>
 #include <SDL_image.h>
-#include <string.h>
 #include <coremio/array.h>
 #include <coremio/result.h>
+#include <string.h>
+#include "camera.h"
 #include "color.h"
 #include "layer.h"
-#include "camera.h"
 #define d_renderer_layer_bucket 8
 #define d_renderer_camera_bucket 8
 #define d_renderer_events_pool_bucket 32
 d_result_declare(SHIT_NO_SDL);
 d_result_declare(SHIT_NO_SDL_WINDOW);
 d_result_declare(SHIT_NO_SDL_RENDERER);
+d_result_declare(SHIT_NO_SDL_TEXTURE);
 d_result_declare(SHIT_NO_SDL_IMG);
 d_result_declare(SHIT_NO_SDL_TTF);
 struct s_renderer;
@@ -65,4 +66,3 @@ extern e_renderer_statuses f_renderer_launch(s_renderer *renderer);
 extern s_layer *f_renderer_get_layer(s_renderer *renderer, unsigned int layer);
 extern s_camera *f_renderer_get_camera(s_renderer *renderer, unsigned int camera);
 #endif /* RENDERER_H */
-

@@ -43,11 +43,12 @@ static int p_ui_single_line_get_cursor_position_in_pixels(s_ui_single_line_field
   }
   return position_x;
 }
-static void p_ui_single_line_field_render(s_ui_single_line_field *self, struct s_renderer *renderer) {
-  SDL_Rect destination = {.x = (self->position.origin.x - renderer->selected_camera->visible_area.origin.x),
-      .y = (self->position.origin.y - renderer->selected_camera->visible_area.origin.y),
-      .w = self->position.width,
-      .h = self->position.height};
+static s_barf_render_area p_ui_single_line_field_render(s_ui_single_line_field *self, struct s_renderer *renderer) {
+  s_barf_render_area result = {{self->position.origin.x, self->position.origin.y},
+      {{self->position.origin.x - renderer->selected_camera->visible_area.origin.x, self->position.origin.y - renderer->selected_camera->visible_area.origin.y},
+          self->position.width, self->position.height}};
+  SDL_Rect destination = {
+      .x = result.drawing_area.origin.x, .y = result.drawing_area.origin.y, .w = result.drawing_area.width, .h = result.drawing_area.height};
   int cursor_image_position_x = p_ui_single_line_get_cursor_position_in_pixels(self), delta_position_x = 0;
   self->head.destination.x = self->position.origin.x + d_ui_single_line_field_container_extra_space_pixels;
   self->head.destination.y = self->position.origin.y + d_ui_single_line_field_container_extra_space_pixels;
@@ -58,6 +59,8 @@ static void p_ui_single_line_field_render(s_ui_single_line_field *self, struct s
         .y = (destination.y + d_ui_single_line_field_container_shadow_displacement_pixels),
         .w = destination.w,
         .h = destination.h};
+    result.drawing_area = f_rectangle_merge(result.drawing_area,
+        (s_rectangle) {(s_point) {destination_shadow.x, destination_shadow.y}, destination_shadow.w, destination_shadow.h});
     SDL_SetRenderDrawColor(renderer->renderer, self->shadow_color.red, self->shadow_color.green, self->shadow_color.blue, self->shadow_color.alpha);
     SDL_RenderFillRect(renderer->renderer, &destination_shadow);
   }
@@ -88,6 +91,7 @@ static void p_ui_single_line_field_render(s_ui_single_line_field *self, struct s
       SDL_RenderDrawRect(renderer->renderer, &cursor_position);
     }
   }
+  return result;
 }
 static e_barf_object_listener_processed_events p_ui_single_line_field_listen(s_ui_single_line_field *self, struct s_renderer *renderer, SDL_Event *event) {
   int mouse_x, mouse_y;

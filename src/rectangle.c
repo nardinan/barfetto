@@ -70,6 +70,13 @@ float f_rectangle_distance_from_point(const s_rectangle rectangle, const s_point
               nearest_y = p_rectangle_min(p_rectangle_max(point.y, rectangle.origin.y), (rectangle.origin.y + rectangle.height));
   return hypotf((point.x - nearest_x), (point.y - nearest_y));
 }
+s_rectangle f_rectangle_merge(const s_rectangle left, const s_rectangle right) {
+  s_rectangle result = {{fminf(left.origin.x, right.origin.x), fminf(left.origin.y, right.origin.y)},
+      fmaxf((left.origin.x + left.width), (right.origin.x + right.width)), fmaxf((left.origin.y + left.height), (right.origin.y + right.height))};
+  result.width -= result.origin.x;
+  result.height -= result.origin.y;
+  return result;
+}
 bool f_rectangle_intersection(const s_rectangle left, const s_rectangle right, s_rectangle *out) {
   bool result = false;
   if (out) {

@@ -22,7 +22,8 @@
  */
 #include "../../include/barfetto/ui/ui_label.h"
 #include "../../include/barfetto/renderer.h"
-static void p_ui_label_render(s_ui_label *self, struct s_renderer *renderer) {
+static s_barf_render_area p_ui_label_render(s_ui_label *self, struct s_renderer *renderer) {
+  s_barf_render_area result = {{0.0f, 0.0f}, {{0.0f, 0.0f}, 0.0f, 0.0f}};
   if (self->reference_font) {
     if ((self->head.unoptimized_surface) ||
         (self->head.unoptimized_surface = TTF_RenderText_Blended(self->reference_font, d_ui_label_get_printable_content(self),
@@ -44,15 +45,20 @@ static void p_ui_label_render(s_ui_label *self, struct s_renderer *renderer) {
               ? self->visible_area.height
               : (self->head.unoptimized_surface->h - self->visible_area.origin.y);
         }
-        SDL_Rect destination = {.x = (self->destination.x - renderer->selected_camera->visible_area.origin.x),
-                     .y = (self->destination.y - renderer->selected_camera->visible_area.origin.y),
-                     .w = picked_width,
-                     .h = picked_height},
+        result = (s_barf_render_area) {(s_point) {self->destination.x, self->destination.y},
+            (s_rectangle) {(s_point) {(self->destination.x - renderer->selected_camera->visible_area.origin.x),
+                               (self->destination.y - renderer->selected_camera->visible_area.origin.y)},
+                picked_width, picked_height}};
+        SDL_Rect destination = {.x = result.drawing_area.origin.x,
+                     .y = result.drawing_area.origin.y,
+                     .w = result.drawing_area.width,
+                     .h = result.drawing_area.height},
                  source = {.x = self->visible_area.origin.x, .y = self->visible_area.origin.y, .w = picked_width, .h = picked_height};
         SDL_RenderCopy(renderer->renderer, self->head.texture, &source, &destination);
       }
     }
   }
+  return result;
 }
 static void p_ui_label_delete(s_ui_label *self) {
   if (self->content) {

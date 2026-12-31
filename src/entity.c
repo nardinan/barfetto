@@ -21,9 +21,13 @@
  * SOFTWARE.
  */
 #include "../include/barfetto/entity.h"
-static void p_entity_render(s_entity *self, struct s_renderer *renderer) {
-  if ((self->renderable) && (self->renderable->f_barf_render))
-    self->renderable->f_barf_render(self->renderable, renderer);
+static s_barf_render_area p_entity_render(s_entity *self, struct s_renderer *renderer) {
+  s_barf_render_area result = {{0.0f, 0.0f}, {{0.0f, 0.0f}, 0.0f, 0.0f}};
+  if ((self->renderable) && (self->renderable->f_barf_render)) {
+    result = self->renderable->f_barf_render(self->renderable, renderer);
+    self->collision_box = (s_rectangle) {result.absolute_position, result.drawing_area.width, result.drawing_area.height};
+  }
+  return result;
 }
 static void p_entity_status(s_entity *self, const char *status) {
   if ((self->renderable) && (self->renderable->f_barf_status))

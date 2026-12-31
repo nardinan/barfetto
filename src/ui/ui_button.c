@@ -22,7 +22,8 @@
  */
 #include "../../include/barfetto/ui/ui_button.h"
 #include "../../include/barfetto/renderer.h"
-static void p_ui_button_render(s_ui_button *self, struct s_renderer *renderer) {
+static s_barf_render_area p_ui_button_render(s_ui_button *self, struct s_renderer *renderer) {
+  s_barf_render_area result = {{0.0f, 0.0f}, {{0.0f, 0.0f}, 0.0f, 0.0f}};
   s_color current_font_color = self->head.head.font_color;
   if (!self->clickable) {
     f_color_set(&(self->head.background_color), self->grayed_out_background_color);
@@ -43,7 +44,7 @@ static void p_ui_button_render(s_ui_button *self, struct s_renderer *renderer) {
   if (!f_color_compare(&(self->head.head.font_color), &(current_font_color)))
     f_ui_label_force_refresh((s_ui_label *) self);
   if (self->f_children_render)
-    self->f_children_render((s_barf_object *) &(self->head), renderer);
+    result = self->f_children_render((s_barf_object *) &(self->head), renderer);
   if ((self->has_pending_single_click) && (self->reference_clock)) {
     const time_t elapsed_since_last_click = f_time_manager_elapsed_time_milliseconds(self->reference_clock, false) - self->elapsed_at_last_click;
     if (elapsed_since_last_click >= d_ui_button_double_click_threshold_milliseconds) {
@@ -52,6 +53,7 @@ static void p_ui_button_render(s_ui_button *self, struct s_renderer *renderer) {
       self->has_pending_single_click = false;
     }
   }
+  return result;
 }
 static e_barf_object_listener_processed_events p_ui_button_listen(s_ui_button *self, struct s_renderer *renderer, SDL_Event *event) {
   e_barf_object_listener_processed_events result = e_barf_object_listener_processed_event_ignored;

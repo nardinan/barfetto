@@ -27,10 +27,12 @@ set(barfetto_codebase
   src/barf_object.c
   src/camera.c
   src/color.c
+  src/dynamic_layer.c
   src/entity.c
   src/font_manager.c
   src/image.c
   src/layer.c
+  src/light_dynamic_layer.c
   src/point.c
   src/rectangle.c
   src/renderer.c

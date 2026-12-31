@@ -25,8 +25,9 @@
 d_result_define(SHIT_NO_SDL, 1, "Failure, cannot initialize SDL library");
 d_result_define(SHIT_NO_SDL_WINDOW, 2, "Failure, cannot initialize a SDL window");
 d_result_define(SHIT_NO_SDL_RENDERER, 3, "Failure, cannot create and initialize a SDL renderer");
-d_result_define(SHIT_NO_SDL_IMG, 4, "Failure, cannot initialize SDL IMG library");
-d_result_define(SHIT_NO_SDL_TTF, 5, "Failure, cannot initialize SDL TTF library");
+d_result_define(SHIT_NO_SDL_TEXTURE, 4, "Failure, cannot create and initialize a SDL texture");
+d_result_define(SHIT_NO_SDL_IMG, 5, "Failure, cannot initialize SDL IMG library");
+d_result_define(SHIT_NO_SDL_TTF, 6, "Failure, cannot initialize SDL TTF library");
 static void p_renderer_teardown(s_renderer *renderer);
 coremio_result f_renderer_initialize(s_renderer *renderer, const char *title, size_t screen_width, size_t screen_height, size_t frames_per_second) {
   coremio_result result = NOICE;

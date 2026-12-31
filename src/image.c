@@ -23,21 +23,27 @@
 #include "../include/barfetto/image.h"
 #include "../include/barfetto/renderer.h"
 s_dictionary dictionary_surface_cache;
-static void p_image_render(s_image *self, struct s_renderer *renderer) {
+static s_barf_render_area p_image_render(s_image *self, struct s_renderer *renderer) {
+  s_barf_render_area result = {{0.0f, 0.0f}, {{0.0f, 0.0f}, 0.0f, 0.0f}};
   if (self->texture) {
     if ((!self->texture->texture) && (self->texture->unoptimized_surface))
       self->texture->texture = SDL_CreateTextureFromSurface(renderer->renderer, self->texture->unoptimized_surface);
+    result = (s_barf_render_area) {(s_point) {.x = self->destination.x, .y = self->destination.y},
+        (s_rectangle) {(s_point) {.x = (self->destination.x - renderer->selected_camera->visible_area.origin.x),
+                           .y = (self->destination.y - renderer->selected_camera->visible_area.origin.y)},
+            .width = self->source.width, .height = self->source.height}};
     if (self->texture->texture) {
-      SDL_Rect destination = {.x = (self->destination.x - renderer->selected_camera->visible_area.origin.x),
-                   .y = (self->destination.y - renderer->selected_camera->visible_area.origin.y),
-                   .w = self->source.width,
-                   .h = self->source.height},
+      SDL_Rect destination = {.x = result.drawing_area.origin.x,
+                   .y = result.drawing_area.origin.y,
+                   .w = result.drawing_area.width,
+                   .h = result.drawing_area.height},
                source = {.x = self->source.origin.x, .y = self->source.origin.y, .w = self->source.width, .h = self->source.height};
       SDL_SetTextureColorMod(self->texture->texture, self->mask.red, self->mask.green, self->mask.blue);
       SDL_SetTextureAlphaMod(self->texture->texture, self->mask.alpha);
       SDL_RenderCopyEx(renderer->renderer, self->texture->texture, &source, &destination, self->angle, NULL, (SDL_RendererFlip) self->flip);
     }
   }
+  return result;
 }
 static void p_image_delete(s_image *self) {
   if (self->texture)

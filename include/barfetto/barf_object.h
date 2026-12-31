@@ -23,10 +23,11 @@
 #ifndef BARF_OBJECT_H
 #define BARF_OBJECT_H
 #include <SDL.h>
-#include <stdio.h>
-#include <stdbool.h>
-#include <coremio/memory.h>
 #include <coremio/list.h>
+#include <coremio/memory.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include "rectangle.h"
 struct s_layer;
 struct s_renderer;
 struct s_barf_object;
@@ -36,8 +37,12 @@ typedef enum e_barf_object_listener_processed_events {
   e_barf_object_listener_processed_event_consumed,
   e_barf_object_listener_processed_event_terminate
 } e_barf_object_listener_processed_events;
+typedef struct s_barf_render_area {
+  s_point absolute_position;
+  s_rectangle drawing_area;
+} s_barf_render_area;
 typedef e_barf_object_listener_processed_events (*l_barf_listen)(struct s_barf_object *, struct s_renderer *, SDL_Event *);
-typedef void (*l_barf_render)(struct s_barf_object *, struct s_renderer *);
+typedef s_barf_render_area (*l_barf_render)(struct s_barf_object *, struct s_renderer *);
 typedef void (*l_barf_status)(struct s_barf_object *, const char *);
 typedef void (*l_barf_delete)(struct s_barf_object *);
 typedef struct s_barf_object {
@@ -52,4 +57,3 @@ typedef struct s_barf_object {
 extern void f_barf_object_show(s_barf_object *object, struct s_renderer *renderer, unsigned int layer);
 extern void f_barf_object_hide(s_barf_object *object);
 #endif /* BARF_OBJECT_H */
-
