@@ -34,30 +34,36 @@
 #define d_visibility_ray_corner_offset 0.0005f
 typedef struct s_visibility_ray {
   float angle, distance;
-  bool filled;
 } s_visibility_ray;
 typedef struct s_visibility_polygon {
   s_point origin;
   s_visibility_ray *rays;
+  size_t count;
   bool is_cone;
 } s_visibility_polygon;
+#define d_visibility_cast_compare(l, r)                                                                                                                        \
+  ((d_point_compare((l).origin, (r).origin)) && ((l).direction == (r).direction) && ((l).half_cone_radians == (r).half_cone_radians) &&                        \
+      ((l).range_inside_cone == (r).range_inside_cone) && ((l).range_outside_cone == (r).range_outside_cone) && ((l).rays == (r).rays) &&                      \
+      ((l).ignore_surrounding == (r).ignore_surrounding))
 typedef struct s_visibility_cast {
   s_point origin;
   float direction, half_cone_radians, range_inside_cone, range_outside_cone;
   size_t rays;
   bool ignore_surrounding;
 } s_visibility_cast;
+#define d_visibility_occluder_compare(r, l) ((d_rectangle_compare((l).area, (r).area)) && ((l).distance == (r).distance))
 typedef struct s_visibility_occluder {
   s_rectangle area;
   float distance;
-  bool filled;
 } s_visibility_occluder;
 typedef struct s_visibility {
   s_visibility_occluder *occluders;
+  size_t count;
 } s_visibility;
 extern float f_visibility_single_ray_cast(s_point origin, float angle_radians, float range, const s_rectangle *occluders, size_t count);
-extern coremio_result f_visibility_cast(s_visibility *visibility, const s_visibility_cast *cast, const s_rectangle *occluders, size_t count,
-    s_visibility_polygon *polygon);
+extern coremio_result f_visibility_add_occluder(s_visibility *visibility, const s_visibility_cast *cast, const s_rectangle *occluder);
+extern coremio_result f_visibility_cast(s_visibility *visibility, const s_visibility_cast *cast, s_visibility_polygon *polygon);
+extern void f_visibility_reset_occluders(s_visibility *visibility);
 extern bool f_visibility_polygon_holds(const s_visibility_polygon *polygon, s_point point);
 extern void f_visibility_polygon_free(s_visibility_polygon *polygon);
 extern void f_visibility_free(s_visibility *visibility);

@@ -28,28 +28,45 @@
 #include "visibility.h"
 #define d_light_dynamic_layer_vertices_pool 128
 #define d_light_dynamic_layer_indices_pool 128
-#define d_light_dynamic_layer_lights_pool 32
-#define d_light_dynamic_layer_colliders_pool 32
+#define d_light_dynamic_layer_lights_pool 128
+#define d_light_dynamic_layer_colliders_pool 128
+/* the lights are added together, both the color and the alpha (that is how bright is a point) */
+#define d_light_dynamic_layer_blend_accumulate                                                                                                                 \
+  SDL_ComposeCustomBlendMode(SDL_BLENDFACTOR_SRC_ALPHA, SDL_BLENDFACTOR_ONE, SDL_BLENDOPERATION_ADD, SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE,                 \
+      SDL_BLENDOPERATION_ADD)
+/* the brighter is the light, the less remains of the darkness */
+#define d_light_dynamic_layer_blend_cut                                                                                                                        \
+  SDL_ComposeCustomBlendMode(SDL_BLENDFACTOR_ZERO, SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, SDL_BLENDOPERATION_ADD, SDL_BLENDFACTOR_ZERO,                          \
+      SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, SDL_BLENDOPERATION_ADD)
+/* the color of the lights is added, the alpha of the darkness doesn't change */
+#define d_light_dynamic_layer_blend_tint                                                                                                                       \
+  SDL_ComposeCustomBlendMode(SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE, SDL_BLENDOPERATION_ADD, SDL_BLENDFACTOR_ZERO, SDL_BLENDFACTOR_ONE,                      \
+      SDL_BLENDOPERATION_ADD)
+/* the color of the texture is already multiplied by its alpha, the alpha of the camera doesn't change */
+#define d_light_dynamic_layer_blend_night                                                                                                                      \
+  SDL_ComposeCustomBlendMode(SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, SDL_BLENDOPERATION_ADD, SDL_BLENDFACTOR_ZERO, SDL_BLENDFACTOR_ONE,      \
+      SDL_BLENDOPERATION_ADD)
 typedef struct s_light {
-  s_visibility_cast cast, _last_cast;
+  s_visibility_cast cast, last_cast;
   s_visibility_polygon polygon;
   s_color color;
   float full_intensity_range /* percentage, 0 to 1 */, wall_margin;
-  bool is_refresh_required;
 } s_light;
+typedef struct s_light_occluder {
+  const s_rectangle *collider;
+  s_rectangle last_collider;
+} s_light_occluder;
 typedef struct s_light_dynamic_layer {
   s_dynamic_layer head;
-  s_color darkness;      /* the alpha is how dark is the night */
-  float color_intensity; /* percentage, 0 to 1: how much of the color of the lights is added over the world */
-  s_light **lights; /* the lights and the colliders belong to the caller */
-  const s_rectangle **colliders;
-  s_rectangle *occluders; /* where each collider was the last time */
+  s_color darkness;
+  float color_intensity;
+  s_light **lights;
+  s_light_occluder *occluders;
   s_visibility visibility;
-  size_t count_lights, count_colliders, _last_width, _last_height;
+  size_t count_lights, count_occluders;
   SDL_Vertex *vertices;
   int *indices;
   SDL_Texture *light_texture;
-  SDL_BlendMode blend_mode_accumulate, blend_mode_cut, blend_mode_tint;
 } s_light_dynamic_layer;
 extern s_barf_object *f_light_dynamic_layer_malloc(s_light_dynamic_layer *holder, size_t scale, s_color darkness, float color_intensity)
     __attribute__((unused));

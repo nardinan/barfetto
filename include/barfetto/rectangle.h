@@ -23,6 +23,7 @@
 #ifndef RECTANGLE_H
 #define RECTANGLE_H
 #include "point.h"
+#define d_rectangle_compare(l, r) ((d_point_compare((l).origin, (r).origin)) && ((l).width == (r).width) && ((l).height == (r).height))
 typedef struct s_rectangle {
   s_point origin;
   float width, height;

@@ -23,9 +23,9 @@
 #ifndef POINT_H
 #define POINT_H
 #include <coremio/json.h>
+#define d_point_compare(l, r) (((l).x == (r).x) && ((l).y == (r).y))
 typedef struct s_point {
   float x, y;
 } s_point;
 extern s_point f_point_json_get(s_json *json, s_json_node *parent, const char *key, const s_point default_value);
 #endif /* POINT_H */
-
